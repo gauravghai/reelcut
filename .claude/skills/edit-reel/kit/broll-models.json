@@ -1,0 +1,36 @@
+{
+  "_note": "Higgsfield models /edit-reel uses for B-roll and thumbnails, cheapest-first. Prices are what estimate_*_cost quoted on 2026-12-11 for the settings shown; always re-quote before generating. Change a model here and the skill uses the new one.",
+  "still": {
+    "model": "gpt_image_2_6",
+    "params": { "quality": "low", "resolution": "1k", "aspect_ratio": "9:16" },
+    "credits_each": 0.75,
+    "use": "Default for every B-roll shot. Animate it for free with `KIT kenburns` (push-in / pan)."
+  },
+  "still_hero": {
+    "model": "gpt_image_2_6",
+    "params": { "quality": "medium", "resolution": "2k", "aspect_ratio": "9:16" },
+    "use": "Only for a hook shot or a shot that has readable text in it."
+  },
+  "motion": {
+    "model": "seedance_2_0_mini",
+    "params": { "resolution": "720p", "duration": 5, "aspect_ratio": "9:16" },
+    "credits_each": 5,
+    "use": "Only when the shot needs real movement (hands typing, a product turning, a crowd). Image-to-video from an approved still (start_image) so it matches the look. Max ~3 per reel."
+  },
+  "motion_fallback": {
+    "model": "kling3_0_turbo",
+    "params": { "resolution": "720p", "duration": 5, "aspect_ratio": "9:16" },
+    "credits_each": 7.5,
+    "use": "When seedance_2_0_mini fails or is refused."
+  },
+  "upscale": {
+    "tool": "upscale_image",
+    "use": "Thumbnail only: upscale the chosen frame before the cut-out when the raw is under 1080 px wide or soft (about 2 credits)."
+  },
+  "free_first": [
+    "asset-library/ASSET-LIBRARY.md (reuse what earlier reels made)",
+    "official product media and page screenshots",
+    "free stock: Mixkit (assets.mixkit.co/videos/<id>/<id>-1080.mp4), Pexels, Unsplash; credit in CREDITS.md",
+    "HTML mock-ups in the style's template.html (apps, lists, prices, flows) cost nothing"
+  ]
+}

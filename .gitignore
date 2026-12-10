@@ -1,0 +1,17 @@
+# Other creators' skills: users download these zips themselves; setup.sh installs them
+*.zip
+.claude/skills/copy-video-style/
+.claude/skills/effects/
+
+# Each user's own work and settings
+Claude-video-edit/reels/*
+!Claude-video-edit/reels/.keep
+Claude-video-edit/settings.json
+Claude-video-edit/edit-styles/_decode/
+
+# Build output and junk
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/

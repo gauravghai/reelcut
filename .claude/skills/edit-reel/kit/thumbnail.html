@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Reel thumbnail</title>
+<!-- Reel Studio clean thumbnail, 1080 x 1920, blueprint style: drafting paper, a blue kicker pill, ONE huge topic word in a
+     blue selection box with a cursor, the speaker cut out in front, optional logo/product stickers, one dark chip.
+     Fill in the four TODOs below, then: python3 -I KIT thumb <reel>.
+     Keep the important parts inside y 240-1680: Instagram's profile grid crops the cover to 3:4 there.
+     The cut-out goes in cut/me.png (python3 -I KIT cutout <best frame> cut/me.png). -->
+<style>
+  @font-face { font-family: 'Outfit'; src: url('fonts/Outfit.ttf') format('truetype'); font-weight: 100 900; }
+  @font-face { font-family: 'Marker'; src: url('fonts/PermanentMarker.ttf') format('truetype'); }
+  :root { --paper: #EEEEED; --ruler: #96969C; --ink: #141318; --blue: #2F99EF; --red: #F0443A; --green: #18B26B; }
+  html, body { margin: 0; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Outfit', sans-serif; color: var(--ink);
+          background-color: var(--paper);
+          background-image:
+            linear-gradient(to right, rgba(150,150,156,.30) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(150,150,156,.30) 1px, transparent 1px),
+            linear-gradient(to right, rgba(213,212,211,.55) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(213,212,211,.55) 1px, transparent 1px);
+          background-size: 266.67px 266.67px, 266.67px 266.67px, 53.33px 53.33px, 53.33px 53.33px;
+          background-position: -35.6px -53.3px; }
+  #root > * { position: absolute; }
+  .rnum { font: 500 16px 'Outfit'; color: var(--ruler); }
+
+  #word { left: 0; width: 1080px; text-align: center; font: 900 400px/1 'Outfit'; letter-spacing: -.055em; white-space: nowrap; }
+  #word .n { color: var(--blue); }
+  .sel { border: 5px solid var(--blue); pointer-events: none; }
+  .h { position: absolute; width: 22px; height: 22px; background: #fff; border: 4.5px solid var(--blue); margin: -13.5px 0 0 -13.5px; box-sizing: content-box; }
+  .h.tl { left: 0; top: 0; } .h.tc { left: 50%; top: 0; } .h.tr { left: 100%; top: 0; }
+  .h.ml { left: 0; top: 50%; } .h.mr { left: 100%; top: 50%; }
+  .h.bl { left: 0; top: 100%; } .h.bc { left: 50%; top: 100%; } .h.br { left: 100%; top: 100%; }
+
+  .pill { background: var(--blue); color: #fff; font: 800 60px/1.1 'Outfit'; padding: 6px 28px 14px; border-radius: 14px; white-space: nowrap; }
+  .stk { background: #fff; padding: 12px 12px 58px; border-radius: 10px; box-shadow: 0 26px 44px rgba(0,0,0,.28); }
+  .stk img { display: block; object-fit: cover; object-position: 50% 0%; border-radius: 4px; }
+  .stk b { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 900 38px 'Outfit'; }
+  .stk.bad b { color: var(--red); } .stk.good b { color: var(--green); }
+  .mk { position: absolute; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; border: 5px solid #fff;
+        box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+  .mk.x { background: var(--red); } .mk.ok { background: var(--green); }
+  .chip { display: flex; align-items: center; gap: 16px; background: var(--ink); color: #fff; font: 700 42px 'Outfit'; padding: 14px 30px 16px 16px; border-radius: 18px; box-shadow: 0 16px 34px rgba(0,0,0,.3); white-space: nowrap; }
+  .chip .lg { display: flex; gap: 6px; }
+  .chip .lg img { width: 54px; height: 54px; border-radius: 12px; background: #fff; padding: 6px; box-sizing: border-box; object-fit: contain; }
+  .chip .ar { color: var(--blue); }
+  .lgk { width: 200px; height: 236px; background: #fff; border-radius: 22px; padding: 22px 0 0; box-sizing: border-box; text-align: center;
+         box-shadow: 0 20px 40px rgba(0,0,0,.25); border: 6px solid #fff; }
+  .lgk img { width: 130px; height: 130px; object-fit: contain; display: block; margin: 0 auto; }
+  .lgk b { display: block; margin-top: 14px; font: 800 30px 'Outfit'; color: var(--ink); }
+  #me { filter: drop-shadow(0 24px 40px rgba(0,0,0,.20)); }
+</style>
+</head>
+<body>
+<div id="root">
+  <svg style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <g fill="none" stroke="#96969C" stroke-opacity="0.45" stroke-width="1.6">
+      <circle cx="1240" cy="-60" r="900"/><circle cx="1240" cy="-60" r="900" stroke-dasharray="2 22" stroke-width="14" stroke-opacity="0.35"/>
+      <circle cx="-260" cy="2150" r="820"/><circle cx="-260" cy="2150" r="820" stroke-dasharray="2 22" stroke-width="14" stroke-opacity="0.35"/>
+    </g>
+  </svg>
+  <div id="nums"></div>
+
+  <!-- TODO 1: kicker, 2-4 lower-case words -->
+  <div class="pill" id="kick" style="top:262px">kicker line here</div>
+
+  <div class="sel" id="selbox"><i class="h tl"></i><i class="h tc"></i><i class="h tr"></i><i class="h ml"></i><i class="h mr"></i><i class="h bl"></i><i class="h bc"></i><i class="h br"></i></div>
+  <!-- TODO 2: the big topic word(s); wrap the accent part (a number, the key word) in <span class="n"> -->
+  <div id="word" style="top:372px"><span class="n">5</span> words</div>
+
+  <!-- TODO 3: the speaker cut-out. Move/scale so the face sits around y 650-1150, eyes ~y 850; it fades out at the bottom -->
+  <img id="me" src="cut/me.png" style="left:-110px;top:-60px;width:1300px;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 89%);mask-image:linear-gradient(to bottom,#000 80%,transparent 89%)">
+
+  <!-- Optional stickers: logo cards (.lgk), photo stickers (.stk with .bad/.good + .mk.x/.mk.ok markers). Up to 5, tilted -9..9 deg,
+       around y 1330-1450 so they overlap the chest, never the face. Example:
+  <div class="lgk" style="left:40px;top:1330px;transform:rotate(-9deg)"><img src="img/logo1.png"><b>name</b></div>
+  -->
+
+  <!-- TODO 4: the dark chip, 2-3 short words joined by blue dots (optional logo image in .lg) -->
+  <div class="chip" id="chip" style="top:1690px">first <span class="ar">·</span> second <span class="ar">·</span> third</div>
+  <svg id="cur" style="left:0;top:0" width="58" height="71" viewBox="0 0 18 22"><path d="M1.5 1.5 L1.5 17.5 L5.8 13.6 L8.7 20.2 L11.4 19 L8.6 12.5 L14.4 12.5 Z" fill="#141318" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script>
+  let n = '';
+  for (let k = 1; k < 8; k++) { const t = Math.round(266.67 * k) - 10;
+    n += `<div class="rnum" style="position:absolute;left:11px;top:${t}px">${5+5*k}</div><div class="rnum" style="position:absolute;right:11px;top:${t}px">${5+5*k}</div>`; }
+  document.getElementById('nums').innerHTML = n;
+
+  document.fonts.ready.then(() => {
+    const wd = document.getElementById('word');
+    let fs = 400; wd.style.fontSize = fs + 'px';
+    const rr = document.createRange(); rr.selectNodeContents(wd);
+    fs = Math.min(290, Math.floor(fs * 860 / rr.getBoundingClientRect().width)); wd.style.fontSize = fs + 'px';
+    const chip = document.getElementById('chip'); chip.style.left = Math.round((1080 - chip.offsetWidth) / 2) + 'px';
+    const kick = document.getElementById('kick'); kick.style.left = Math.round((1080 - kick.offsetWidth) / 2) + 'px';
+    const w = document.getElementById('word'), cs = getComputedStyle(w);
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    c.letterSpacing = cs.letterSpacing;
+    const m = c.measureText(w.textContent);
+    const r = document.createRange(); r.selectNodeContents(w); const b = r.getBoundingClientRect();
+    const base = b.top + (b.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    const padX = 34, padY = 30, ls = parseFloat(cs.letterSpacing) || 0;
+    const inkW = m.actualBoundingBoxRight + m.actualBoundingBoxLeft - ls;
+    const inkL = b.left + (b.width - inkW) / 2;
+    const sb = document.getElementById('selbox');
+    sb.style.left = Math.round(inkL - padX) + 'px';
+    sb.style.width = Math.round(inkW + padX * 2) + 'px';
+    sb.style.top = Math.round(base - m.actualBoundingBoxAscent - padY) + 'px';
+    sb.style.height = Math.round(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + padY * 2) + 'px';
+    const cur = document.getElementById('cur');
+    cur.style.left = Math.round(inkL - padX - 5) + 'px';
+    cur.style.top = Math.round(base + m.actualBoundingBoxDescent + padY - 5) + 'px';
+    window.__ready = true;
+  });
+</script>
+</body>
+</html>

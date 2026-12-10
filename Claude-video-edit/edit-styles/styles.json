@@ -1,0 +1,19 @@
+{
+  "_note": "Saved edit styles. Edited by reelkit.py style-add; README.md is generated from this.",
+  "styles": [
+    {
+      "label": "v1",
+      "name": "Nick style",
+      "oneliner": "Every visual is custom motion on blueprint drafting paper: rebuilt app screens on white cards, you in a 50/50 bottom panel, word-by-word captions with blue pills",
+      "folder": "v1-nick-style",
+      "added": "2026-12-03"
+    },
+    {
+      "label": "v2",
+      "name": "Varun Mayya style",
+      "oneliner": "B-roll first: you only in short 50/50 split windows, full-screen B-roll and blueprint mock-ups the rest of the time, small boxed captions on the seam, heavy SFX",
+      "folder": "v2-varun-mayya-style",
+      "added": "2026-12-03"
+    }
+  ]
+}

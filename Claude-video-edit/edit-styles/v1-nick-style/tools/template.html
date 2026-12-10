@@ -1,0 +1,624 @@
+<!doctype html>
+<!--
+  Reel 11 — Jellykit (540+ free tools), v1 · Nick style edit (structure from reel10).
+  Built by tools/build.py (screenshot shots, captions and audio are generated). Edit this file, then rebuild.
+  Rules: every timed element is a .clip with data-start/data-duration; GSAP animates untimed wrappers/children only.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>reel11</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=block">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  @font-face { font-family: 'Marker'; src: url('assets/fonts/PermanentMarker.ttf') format('truetype'); }
+  :root { --paper: #EEEEED; --ruler: #96969C; --ink: #141318; --blue: #2F99EF; --muted: #8A867C; --red: #E5484D; --green: #34C759;
+          --jk: #1C1B19; --jk2: #2A2925; --cream: #ECE7DC; --yel: #DCC36A;
+          --head: 'Outfit', sans-serif; --ui: 'Inter', sans-serif; --mono: 'JetBrains Mono', monospace; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); font-family: var(--head); color: var(--ink); }
+  .fill { position: absolute; inset: 0; }
+
+  /* drafting paper */
+  #paper .in { position: absolute; inset: 0; background-color: var(--paper);
+    background-image: linear-gradient(to right, rgba(150,150,156,0.30) 1px, transparent 1px), linear-gradient(to bottom, rgba(150,150,156,0.30) 1px, transparent 1px),
+      linear-gradient(to right, rgba(213,212,211,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(213,212,211,0.6) 1px, transparent 1px);
+    background-size: 267px 267px, 267px 267px, 53.4px 53.4px, 53.4px 53.4px; background-position: -36px -53px; }
+  #paper svg { position: absolute; inset: 0; }
+  .rnum { position: absolute; font: 500 16px var(--head); color: var(--ruler); }
+
+  /* speaker */
+  #pwrap { position: absolute; left: 0; top: 960px; width: 1080px; height: 960px; z-index: 1; overflow: hidden; }
+  #fwrap { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 1; opacity: 0; overflow: hidden; }
+  #pwrap video, #fwrap video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* selection box */
+  .sel { position: absolute; inset: 0; border: 4.5px solid var(--blue); pointer-events: none; z-index: 5; }
+  .h { position: absolute; width: 20px; height: 20px; background: #fff; border: 4px solid var(--blue); margin: -10px 0 0 -10px; }
+  .h.a { left: 0; top: 0; } .h.b { left: 50%; top: 0; } .h.c { left: 100%; top: 0; }
+  .h.d { left: 0; top: 50%; } .h.e { left: 100%; top: 50%; }
+  .h.f { left: 0; top: 100%; } .h.g { left: 50%; top: 100%; } .h.k { left: 100%; top: 100%; }
+  #panelSel { position: absolute; left: 0; top: 960px; width: 1080px; height: 960px; z-index: 6; }
+  #panelSel .h.a, #panelSel .h.d, #panelSel .h.f { margin-left: 0; }
+  #panelSel .h.c, #panelSel .h.e, #panelSel .h.k { margin-left: -20px; }
+  #panelSel .h.f, #panelSel .h.g, #panelSel .h.k { display: none; }
+  .pcursor { position: absolute; left: 100%; top: 0; width: 34px; height: 42px; margin: -4px 0 0 -30px; }
+
+  /* titles */
+  .title { position: absolute; left: 0; right: 0; top: 118px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .title .t { font: 800 62px var(--head); letter-spacing: -0.02em; white-space: nowrap; line-height: 1.1; }
+  .title .t span.tw { display: inline-block; }
+  .pill { display: inline-block; background: var(--blue); color: #fff; border-radius: 9px; padding: 0 18px 5px; line-height: 1.12; }
+  .pill i { font-style: normal; display: inline-block; }
+  .title .tp, #ctaPill { opacity: 0; }
+
+  /* generated screenshot shots */
+  .mw { position: absolute; z-index: 1; opacity: 0; }
+  .mw .mb { position: absolute; inset: 0; overflow: hidden; background: var(--jk); }
+  .mw .mi { position: absolute; max-width: none; }
+
+  /* cards */
+  .card { position: absolute; background: #fff; box-shadow: 0 18px 60px rgba(0,0,0,0.14); }
+  .card .body { position: absolute; inset: 0; overflow: hidden; }
+  .card.split { left: 110px; top: 300px; width: 860px; height: 500px; }
+  .card.big { left: 44px; top: 290px; width: 992px; height: 930px; }
+  .card.dark .body { background: var(--jk); color: var(--cream); }
+  .chip { position: absolute; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.97); border-radius: 12px;
+          padding: 10px 20px; font: 700 30px var(--head); box-shadow: 0 6px 20px rgba(0,0,0,0.18); white-space: nowrap; color: var(--ink); z-index: 6; }
+  .chip.dark { background: rgba(20,19,24,0.92); color: #fff; }
+  .chip.blue { background: var(--blue); color: #fff; }
+  .chip.red { background: var(--red); color: #fff; }
+  .chip.green { background: var(--green); color: #fff; }
+  .badge { position: absolute; right: 26px; top: 22px; z-index: 6; background: var(--ink); color: #fff; font: 800 26px var(--head); letter-spacing: 0.06em; border-radius: 10px; padding: 7px 14px; }
+  .badge b { color: var(--blue); }
+  .cursor { position: absolute; left: 0; top: 0; width: 40px; height: 50px; z-index: 7; }
+
+  /* Jellykit logo */
+  .jlogo { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; }
+  .jlogo i { border-radius: 18%; }
+  .jlogo i:nth-child(1) { background: #F2C94C; } .jlogo i:nth-child(2) { background: #4A7BF7; }
+  .jlogo i:nth-child(3) { background: #F2604F; } .jlogo i:nth-child(4) { background: #A3E05A; }
+
+  /* A: browse grid */
+  .jhead { position: absolute; left: 28px; top: 22px; display: flex; align-items: center; gap: 12px; font: 900 30px var(--head); letter-spacing: 0.02em; color: var(--cream); }
+  .jhead .jlogo { width: 36px; height: 36px; }
+  .jloc { margin-left: 10px; font: 700 18px var(--ui); color: #12301f; background: #86C3A4; border-radius: 6px; padding: 4px 10px; letter-spacing: 0; }
+  .browse { position: absolute; left: 28px; top: 82px; font: 900 40px var(--head); letter-spacing: -0.01em; color: var(--cream); }
+  .browse .n { background: var(--yel); color: var(--jk); border-radius: 6px; padding: 0 8px; margin: 0 6px; display: inline-block; min-width: 118px; text-align: center; }
+  .tiles { position: absolute; left: 28px; right: 28px; top: 150px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile { height: 98px; border-radius: 10px; background: var(--jk2); border: 2px solid #3a3933; padding: 12px 14px; opacity: 0; }
+  .tile .ic { width: 34px; height: 34px; border-radius: 8px; }
+  .tile .nm { margin-top: 10px; font: 800 19px var(--ui); letter-spacing: 0.04em; color: var(--cream); }
+
+  /* B: tweet clip */
+  #tweetV { position: absolute; left: 0; top: 0; width: 992px; height: 1764px; object-fit: cover; }
+  .bmk { position: absolute; width: 150px; height: 150px; }
+
+  /* D: raw CSV */
+  .ftab { position: absolute; left: 0; right: 0; top: 0; height: 74px; background: #F3F3F1; border-bottom: 2px solid #E2E2DE; display: flex; align-items: center; gap: 14px; padding-left: 28px; font: 700 28px var(--ui); }
+  .ftab .fi { width: 34px; height: 40px; border-radius: 4px; background: #23A55A; color: #fff; font: 800 11px var(--ui); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+  .csv { position: absolute; left: 28px; top: 100px; font: 500 33px/1.6 var(--mono); color: #33322E; white-space: pre; }
+  .csv div { opacity: 0; }
+  .csv .hd { color: var(--blue); font-weight: 700; }
+  .csv .num { border-radius: 4px; }
+  .csv .ln { display: inline-block; width: 52px; color: #B5B3AC; }
+
+  /* E / J: dragged file chip */
+  .fchip { position: absolute; display: flex; align-items: center; gap: 12px; background: #fff; color: var(--ink); border-radius: 12px; padding: 12px 20px 12px 14px;
+           font: 700 30px var(--ui); box-shadow: 0 14px 40px rgba(0,0,0,0.45); z-index: 6; white-space: nowrap; }
+  .fchip .fi { width: 40px; height: 48px; border-radius: 5px; background: #23A55A; color: #fff; font: 800 12px var(--ui); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; }
+  .tapring { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 5px solid var(--blue); opacity: 0; z-index: 6; }
+  .hlrow { position: absolute; border: 5px solid var(--blue); border-radius: 14px; opacity: 0; z-index: 5; }
+
+  /* F: logo card */
+  .bigLogo { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: 30px; transform: translate(-50%, -50%); }
+  .bigLogo .jlogo { width: 150px; height: 150px; }
+  .bigLogo .jlogo i { opacity: 0; }
+  .bigLogo .wm { white-space: nowrap; font: 900 104px var(--head); letter-spacing: -0.01em; color: var(--cream); }
+  .bigLogo .wm span { display: inline-block; opacity: 0; }
+
+  /* G: compress PDF */
+  .doc { position: absolute; left: 96px; top: 150px; width: 330px; height: 430px; border-radius: 14px; background: #fff; border: 3px solid #E3E1DA; box-shadow: 0 10px 30px rgba(0,0,0,0.10); transform-origin: 50% 100%; }
+  .doc .lab { position: absolute; left: -16px; top: 46px; background: #E5484D; color: #fff; font: 900 40px var(--head); padding: 4px 18px; border-radius: 8px; }
+  .doc .ln { position: absolute; left: 40px; right: 40px; height: 14px; border-radius: 7px; background: #E9E7E1; }
+  .gname { position: absolute; left: 480px; top: 170px; font: 800 44px var(--ui); color: var(--ink); }
+  .gsize { position: absolute; left: 480px; top: 236px; font: 900 110px var(--head); letter-spacing: -0.02em; color: var(--red); }
+  .glimit { position: absolute; left: 484px; top: 380px; font: 600 30px var(--ui); color: #77746C; }
+  .bar { position: absolute; left: 96px; right: 96px; top: 660px; height: 34px; border-radius: 17px; background: #EFEDE7; overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--red); border-radius: 17px; }
+  .bar .lim { position: absolute; top: -6px; bottom: -6px; width: 6px; background: var(--ink); left: 40%; }
+  .stamp { position: absolute; font: 900 64px var(--head); letter-spacing: 0.04em; border: 8px solid var(--red); color: var(--red); border-radius: 14px; padding: 6px 26px; transform: rotate(-12deg); opacity: 0; z-index: 6; background: rgba(255,255,255,0.85); }
+
+  /* H: resize photo */
+  .form { position: absolute; left: 60px; right: 60px; top: 40px; font: 600 30px var(--ui); color: #55524B; }
+  .form b { display: block; font: 800 40px var(--ui); color: var(--ink); margin-bottom: 6px; }
+  .drop { position: absolute; left: 286px; top: 210px; width: 420px; height: 420px; border: 5px dashed #C9C6BD; border-radius: 18px; }
+  .drop.ok { border-color: var(--green); border-style: solid; }
+  .photo { position: absolute; left: 216px; top: 160px; width: 560px; height: 700px; overflow: hidden; border-radius: 6px; z-index: 3; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .photo .sel { border-width: 4px; }
+  .dim { position: absolute; left: 50%; bottom: -66px; transform: translateX(-50%); font: 800 34px var(--mono); color: var(--red); white-space: nowrap; }
+
+  /* I: invoice + QR */
+  .inv { position: absolute; left: 30px; top: 30px; width: 380px; height: 440px; background: #fff; border: 3px solid #E3E1DA; border-radius: 12px; padding: 22px; font-family: var(--ui); }
+  .inv h4 { margin: 0; font: 900 34px var(--head); letter-spacing: 0.04em; }
+  .inv .no { font: 600 18px var(--ui); color: #8A867C; margin-bottom: 16px; }
+  .inv .row { display: flex; justify-content: space-between; font: 600 20px var(--ui); padding: 9px 0; border-bottom: 2px solid #F0EEE8; opacity: 0; }
+  .inv .tot { display: flex; justify-content: space-between; margin-top: 14px; font: 900 28px var(--head); opacity: 0; }
+  .inv .tot b { background: var(--blue); color: #fff; border-radius: 6px; padding: 0 10px; }
+  .qr { position: absolute; left: 450px; top: 30px; width: 380px; height: 440px; background: #fff; border: 3px solid #E3E1DA; border-radius: 12px; }
+  .qr .lb { position: absolute; left: 22px; top: 18px; font: 900 28px var(--head); letter-spacing: 0.04em; }
+  .qr .url { position: absolute; left: 22px; right: 22px; top: 62px; font: 500 20px var(--mono); color: #55524B; background: #F3F2EE; border-radius: 6px; padding: 6px 10px; }
+  .qr img { position: absolute; left: 75px; top: 118px; width: 230px; height: 230px; clip-path: inset(0 0 100% 0); }
+  .qr .scan { position: absolute; left: 60px; width: 260px; height: 5px; background: var(--blue); top: 118px; opacity: 0; box-shadow: 0 0 14px var(--blue); }
+  .qr .ok { position: absolute; left: 22px; bottom: 18px; font: 700 20px var(--ui); color: var(--green); opacity: 0; }
+
+  /* K: sign-up form, browser */
+  .su { position: absolute; left: 196px; top: 120px; width: 600px; height: 640px; background: #fff; border: 3px solid #E3E1DA; border-radius: 18px; padding: 40px; font-family: var(--ui); }
+  .su h4 { margin: 0 0 30px; font: 800 46px var(--ui); }
+  .su .in { height: 74px; border: 2px solid #DDDAD2; border-radius: 12px; margin-bottom: 20px; padding: 20px; font: 500 26px var(--ui); color: #A3A097; }
+  .su .btn { height: 84px; border-radius: 12px; background: var(--ink); color: #fff; font: 700 32px var(--ui); display: flex; align-items: center; justify-content: center; margin-top: 30px; }
+  .su .card-in { color: #A3A097; }
+  .brw { position: absolute; left: 30px; right: 30px; top: 30px; bottom: 30px; background: #fff; border: 3px solid #DDDAD2; border-radius: 16px; overflow: hidden; }
+  .brw .tb { position: absolute; left: 0; right: 0; top: 0; height: 58px; background: #F1F0EC; display: flex; align-items: center; gap: 10px; padding-left: 20px; }
+  .brw .tb > i { width: 16px; height: 16px; border-radius: 50%; background: #E5484D; } .brw .tb > i:nth-child(2) { background: #F5B83D; } .brw .tb > i:nth-child(3) { background: #34C759; }
+  .brw .addr { margin-left: 20px; background: #fff; border-radius: 8px; padding: 6px 16px; font: 600 22px var(--ui); color: #55524B; display: flex; align-items: center; gap: 10px; }
+  .brw .addr .jlogo { width: 22px; height: 22px; }
+  .files { position: absolute; left: 0; right: 0; top: 110px; display: flex; justify-content: center; gap: 34px; }
+  .files .f { width: 120px; height: 150px; border-radius: 10px; background: #F7F6F2; border: 3px solid #E3E1DA; position: relative; opacity: 0; }
+  .files .f b { position: absolute; left: -10px; top: 22px; color: #fff; font: 900 22px var(--head); padding: 2px 10px; border-radius: 5px; }
+  .files .f .ck { position: absolute; right: -14px; bottom: -14px; width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; font: 900 24px var(--head); display: flex; align-items: center; justify-content: center; opacity: 0; }
+  .local { position: absolute; left: 50%; transform: translateX(-50%); top: 320px; display: flex; align-items: center; gap: 12px; font: 800 30px var(--ui); color: #14532d; background: #DDF3E5; border-radius: 30px; padding: 10px 24px; white-space: nowrap; opacity: 0; }
+  .local i { width: 16px; height: 16px; border-radius: 50%; background: var(--green); }
+  .cloud { position: absolute; left: 50%; top: 40px; width: 230px; height: 150px; margin-left: -115px; }
+  .upl { position: absolute; left: 50%; top: 200px; width: 8px; height: 230px; margin-left: -4px; background-image: linear-gradient(to bottom, var(--ink) 60%, transparent 60%); background-size: 8px 28px; }
+  .xmark { position: absolute; left: 50%; top: 250px; width: 140px; height: 140px; margin-left: -70px; border-radius: 50%; background: var(--red); color: #fff; font: 900 90px/140px var(--head); text-align: center; opacity: 0; z-index: 4; }
+  .counter { position: absolute; right: 40px; top: 90px; font: 700 28px var(--ui); color: #55524B; background: #F3F2EE; border-radius: 10px; padding: 8px 16px; }
+  .counter b { font: 900 34px var(--head); color: var(--green); }
+
+  /* L: tabs */
+  .tabs { position: absolute; left: 0; right: 0; top: 0; height: 120px; background: #DEDCD5; display: flex; align-items: flex-end; padding: 0 10px; gap: 4px; overflow: hidden; }
+  .tab { flex: 1 1 0; min-width: 0; max-width: 300px; height: 74px; background: #F1F0EC; border-radius: 12px 12px 0 0; padding: 0 16px; display: flex; align-items: center; gap: 10px; font: 600 22px var(--ui); color: #3C3A35; white-space: nowrap; overflow: hidden; width: 300px; opacity: 0; }
+  .tab > i { width: 22px; height: 22px; border-radius: 5px; flex: 0 0 auto; }
+  .tab.jk { background: #fff; color: var(--ink); font-weight: 800; }
+  .tab.jk .jlogo { width: 24px; height: 24px; flex: 0 0 auto; }
+  .tabpage { position: absolute; left: 0; right: 0; top: 120px; bottom: 0; background: #fff; }
+  .tcount { position: absolute; left: 50%; top: 330px; transform: translateX(-50%); font: 900 150px var(--head); letter-spacing: -0.03em; color: var(--red); opacity: 0; white-space: nowrap; }
+  .tcount small { font-size: 70px; color: var(--ink); }
+  .onebox { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 20px; opacity: 0; }
+  .onebox .jlogo { width: 170px; height: 170px; }
+  .onebox b { font: 900 72px var(--head); color: var(--ink); }
+
+  /* captions */
+  .cap .in { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline; gap: 20px; font: 700 80px var(--head); letter-spacing: -0.02em; white-space: nowrap; }
+  .cap .w { display: inline-block; opacity: 0; }
+  .cap.split .in { top: 826px; font-size: 76px; }
+  .cap.big .in { top: 1290px; }
+  .cap.full .in { top: 1300px; color: #fff; text-shadow: 0 4px 22px rgba(0,0,0,0.55); font-size: 78px; }
+  .cap.full .pill { text-shadow: none; }
+
+  /* hook teaser */
+  .teaser { position: absolute; left: 50%; top: 1420px; transform: translateX(-50%); display: flex; gap: 14px; z-index: 6; }
+  .teaser .chip { position: relative; font-size: 32px; opacity: 0; }
+
+  /* CTA */
+  #cta .in { position: absolute; left: 0; right: 0; top: 1060px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #cta .hand { font: 400 74px 'Marker', var(--head); color: #fff; letter-spacing: 0.02em; text-shadow: 0 4px 18px rgba(0,0,0,0.45); }
+  #cta .pill { font: 800 120px var(--head); letter-spacing: 0.02em; }
+  #cta .guide { margin-top: 30px; background: #fff; color: var(--ink); border-radius: 16px; padding: 14px 26px; font: 700 38px var(--head); box-shadow: 0 8px 26px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 14px; }
+  #cta .guide .jlogo { width: 40px; height: 40px; }
+  #cta .follow { margin-top: 26px; display: flex; align-items: center; gap: 16px; background: rgba(20,19,24,0.88); color: #fff; border-radius: 18px; padding: 12px 14px 12px 24px; font: 600 30px var(--head); }
+  #cta .fbtn { position: relative; width: 190px; height: 56px; border-radius: 12px; background: var(--blue); font: 700 26px var(--head); display: flex; align-items: center; justify-content: center; }
+  #cta .fbtn .f2 { position: absolute; inset: 0; border-radius: 12px; background: #fff; color: var(--ink); display: flex; align-items: center; justify-content: center; opacity: 0; }
+  #flash { position: absolute; inset: 0; background: #fff; z-index: 20; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="reel11" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="{{DUR}}" data-shape="vertical">
+
+  <div id="paper" class="clip fill" data-start="0" data-duration="{{DUR}}" data-track-index="0" style="z-index:0">
+    <div class="in">
+      <svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#96969C" stroke-opacity="0.45" stroke-width="1.6">
+        <circle cx="1240" cy="-60" r="900" /><circle cx="1240" cy="-60" r="900" stroke-dasharray="2 22" stroke-width="14" stroke-opacity="0.35" />
+        <circle cx="-260" cy="2150" r="820" /><circle cx="-260" cy="2150" r="820" stroke-dasharray="2 22" stroke-width="14" stroke-opacity="0.35" /></g></svg>
+      <div class="rnum" style="left:10px;top:267px">10</div><div class="rnum" style="left:10px;top:534px">15</div><div class="rnum" style="left:10px;top:801px">20</div>
+      <div class="rnum" style="left:10px;top:1068px">25</div><div class="rnum" style="left:10px;top:1335px">30</div><div class="rnum" style="left:10px;top:1602px">35</div>
+      <div class="rnum" style="right:10px;top:267px">10</div><div class="rnum" style="right:10px;top:534px">15</div><div class="rnum" style="right:10px;top:801px">20</div>
+      <div class="rnum" style="right:10px;top:1068px">25</div><div class="rnum" style="right:10px;top:1335px">30</div><div class="rnum" style="right:10px;top:1602px">35</div>
+    </div>
+  </div>
+
+  <!-- speaker (muted; the voice is its own audio clip) -->
+  <div id="pwrap"><video id="camP" class="clip" src="assets/cam-panel.mp4" data-start="0" data-duration="{{DUR}}" data-track-index="1" muted playsinline></video></div>
+  <div id="fwrap"><video id="camF" class="clip" src="assets/cam-full.mp4" data-start="0" data-duration="{{DUR}}" data-track-index="6" muted playsinline></video></div>
+  <div id="panelSel"><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div>
+    <svg class="pcursor" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11 19 L8 12 L14 12 Z" fill="#fff" stroke="#141318" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+
+  <!-- screenshot shots (generated into card bodies by build.py) -->
+
+  <!-- ===== A 0–4.30 hook (split): 540 tools in one website ===== -->
+  <div id="segA" class="clip fill" data-start="0" data-duration="4.300" data-track-index="2" style="z-index:5">
+    <div class="title"><div class="t"><span class="tw">540+</span> <span class="tw">free</span> <span class="tw">tools</span></div><div class="t"><span class="pill tp"><i>in ONE website</i></span></div></div>
+    <div class="card split dark"><div class="body">
+      <div class="jhead"><div class="jlogo"><i></i><i></i><i></i><i></i></div>JELLYKIT<span class="jloc">● LOCAL</span></div>
+      <div class="browse">BROWSE<span class="n" id="cntA">0</span>TOOLS</div>
+      <div class="tiles">TILES</div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <div id="tweetW" style="position:absolute;left:44px;top:290px;width:992px;height:930px;overflow:hidden;z-index:5;opacity:0;background:#fff"><video id="tweetV" class="clip" src="assets/clip/tweet.mp4" data-start="4.300" data-duration="2.850" data-track-index="7" muted playsinline></video></div>
+
+  <!-- ===== B 4.30–7.15 the viral post (big) + teaser ===== -->
+  <div id="segB" class="clip fill" data-start="4.300" data-duration="2.850" data-track-index="3" style="z-index:5">
+    <div class="card big" style="background:transparent"><div class="body" style="background:transparent">
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+    <svg class="bmk" id="bmkB" style="left:860px;top:200px" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#2F99EF"/><path id="bmkBp" d="M16 12 h16 a1.5 1.5 0 0 1 1.5 1.5 v22 l-9.5 -6.5 l-9.5 6.5 v-22 a1.5 1.5 0 0 1 1.5 -1.5 z" fill="rgba(255,255,255,0)" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <div class="teaser"><div class="chip blue" id="tz1">5 everyday tasks</div><div class="chip dark" id="tz2">0 sign-ups</div><div class="chip dark" id="tz3">₹0</div></div>
+  </div>
+
+  <!-- ===== C 7.15–8.10 save this reel (full speaker) ===== -->
+  <div id="segC" class="clip fill" data-start="7.150" data-duration="0.950" data-track-index="2" style="z-index:5">
+    <svg class="bmk" id="bmkC" style="left:465px;top:1060px" viewBox="0 0 48 48"><path id="bmkCp" d="M12 6 h24 a2 2 0 0 1 2 2 v34 l-14 -10 l-14 10 v-34 a2 2 0 0 1 2 -2 z" fill="rgba(255,255,255,0)" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- ===== D 8.10–11.30 raw CSV (big) ===== -->
+  <div id="segD" class="clip fill" data-start="8.100" data-duration="3.200" data-track-index="3" style="z-index:5">
+    <div class="card big"><div class="body" style="background:#fff">
+      <div class="ftab"><div class="fi">CSV</div>sales-2026.csv</div>
+      <div class="badge">TASK <b>1</b>/5</div>
+      <div class="csv">CSVROWS</div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+    <div class="chip dark" id="chD" style="left:640px;top:1160px;opacity:0">just rows + numbers</div>
+  </div>
+
+  <!-- ===== E 11.30–16.60 Jellykit CSV Charts (big, real screenshots) ===== -->
+  <div id="segE" class="clip fill" data-start="11.300" data-duration="5.300" data-track-index="2" style="z-index:5">
+    <div class="card big" id="cardE"><div class="body" style="background:#1C1B19">
+<!--SHOTS_E-->
+      <div class="badge">TASK <b>1</b>/5</div>
+      <div class="fchip" id="fileE"><div class="fi">CSV</div>sales-2026.csv</div>
+      <div class="tapring" id="tapE"></div>
+      <svg class="cursor" id="curE" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11 19 L8 12 L14 12 Z" fill="#fff" stroke="#141318" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+    <div class="chip blue" id="chE" style="left:300px;top:1160px;opacity:0">presentation-ready ✓</div>
+  </div>
+
+  <!-- ===== F 16.60–19.95 it's called Jellykit (split) ===== -->
+  <div id="segF" class="clip fill" data-start="16.600" data-duration="3.350" data-track-index="3" style="z-index:5">
+    <div class="title"><div class="t"><span class="tw">It's</span> <span class="tw">called</span></div><div class="t"><span class="pill tp"><i>Jellykit</i></span></div></div>
+    <div class="card split dark"><div class="body">
+      <div class="bigLogo" id="logoF"><div class="jlogo"><i></i><i></i><i></i><i></i></div><div class="wm">WORDMARK</div></div>
+      <div class="tiles" id="tilesF" style="top:60px">TILES</div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <!-- ===== G 19.95–22.70 compress PDF (big) ===== -->
+  <div id="segG" class="clip fill" data-start="19.950" data-duration="2.750" data-track-index="2" style="z-index:5">
+    <div class="card big"><div class="body" style="background:#fff">
+      <div class="badge">TASK <b>2</b>/5</div>
+      <div class="doc" id="docG"><div class="lab">PDF</div>
+        <div class="ln" style="top:140px"></div><div class="ln" style="top:176px;right:90px"></div><div class="ln" style="top:212px"></div>
+        <div class="ln" style="top:248px;right:120px"></div><div class="ln" style="top:284px"></div><div class="ln" style="top:320px;right:70px"></div><div class="ln" style="top:356px;right:150px"></div></div>
+      <div class="gname">application.pdf</div>
+      <div class="gsize" id="sizeG">12.4 MB</div>
+      <div class="glimit">upload limit: 5 MB</div>
+      <div class="bar"><i id="barG"></i><div class="lim"></div></div>
+      <div class="stamp" id="stampG" style="left:470px;top:440px">TOO LARGE</div>
+      <div class="chip green" id="okG" style="left:300px;top:760px;opacity:0">✓ compressed in your browser</div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <!-- ===== H 22.70–24.95 resize photo (big) ===== -->
+  <div id="segH" class="clip fill" data-start="22.700" data-duration="2.250" data-track-index="3" style="z-index:5">
+    <div class="card big"><div class="body" style="background:#fff">
+      <div class="badge">TASK <b>3</b>/5</div>
+      <div class="form"><b>Upload photo</b>JPG · max 600 × 600 px</div>
+      <div class="drop" id="dropH"></div>
+      <div class="photo" id="photoH"><img src="assets/img/selfie.png"><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+      <div class="dim" id="dimH" style="left:496px;top:880px;bottom:auto">1792 × 2240 ✕</div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <!-- ===== I 24.95–28.90 invoice + QR (split) ===== -->
+  <div id="segI" class="clip fill" data-start="24.950" data-duration="3.950" data-track-index="2" style="z-index:5">
+    <div class="title"><div class="t"><span class="tw">Invoices</span> <span class="tw">+</span></div><div class="t"><span class="pill tp"><i>QR codes</i></span></div></div>
+    <div class="card split" style="background:#F4F3EF"><div class="body">
+      <div class="badge" style="top:auto;bottom:18px;right:auto;left:50%;transform:translateX(-50%);font-size:20px">TASK <b>4</b>/5</div>
+      <div class="inv" id="invI"><h4>INVOICE</h4><div class="no">#0042 · for Client Co.</div>
+        <div class="row"><span>Website design</span><span>$1,200</span></div><div class="row"><span>Logo pack</span><span>$400</span></div>
+        <div class="row"><span>Hosting (1 yr)</span><span>$150</span></div><div class="tot"><span>Total</span><b>$1,750</b></div></div>
+      <div class="qr" id="qrI"><div class="lb">QR CODE</div><div class="url">https://yourwebsite.com</div><img src="assets/img/qr.png"><div class="scan"></div><div class="ok">✓ ready to print</div></div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <!-- ===== J 28.90–32.95 drop a file on the homepage (big, real screenshots) ===== -->
+  <div id="segJ" class="clip fill" data-start="28.900" data-duration="4.050" data-track-index="3" style="z-index:5">
+    <div class="card big"><div class="body" style="background:#1C1B19">
+<!--SHOTS_J-->
+      <div class="badge">TASK <b>5</b>/5</div>
+      <div class="fchip" id="fileJ"><div class="fi">CSV</div>sales-2026.csv</div>
+      <div class="hlrow" id="hlJ" style="left:70px;top:560px;width:860px;height:118px"></div>
+      <svg class="cursor" id="curJ" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11 19 L8 12 L14 12 Z" fill="#fff" stroke="#141318" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+    <div class="chip blue" id="chJ" style="left:250px;top:1160px;opacity:0">it picks the right tools</div>
+  </div>
+
+  <!-- ===== K1 32.95–33.84 no sign-up (big) ===== -->
+  <div id="segK1" class="clip fill" data-start="32.950" data-duration="0.890" data-track-index="2" style="z-index:5">
+    <div class="card big"><div class="body" style="background:#F4F3EF">
+      <div class="su"><h4>Create account</h4><div class="in">Email</div><div class="in">Password</div><div class="in card-in">Card number</div><div class="btn">Sign up</div></div>
+      <div class="stamp" id="stampK" style="left:250px;top:330px;font-size:96px">NO SIGN-UP</div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <!-- ===== K2 33.84–35.85 your files stay on your device (split) ===== -->
+  <div id="segK2" class="clip fill" data-start="33.840" data-duration="2.010" data-track-index="3" style="z-index:5">
+    <div class="title"><div class="t"><span class="tw">Your</span> <span class="tw">files</span></div><div class="t"><span class="pill tp"><i>stay on your device</i></span></div></div>
+    <div class="card split"><div class="body" style="background:#F4F3EF">
+      <div class="brw"><div class="tb"><i></i><i></i><i></i><div class="addr"><div class="jlogo"><i></i><i></i><i></i><i></i></div>jellykit.site</div></div>
+        <div class="files" style="top:100px">
+          <div class="f"><b style="background:#E5484D">PDF</b><div class="ck">✓</div></div><div class="f"><b style="background:#23A55A">CSV</b><div class="ck">✓</div></div>
+          <div class="f"><b style="background:#4A7BF7">JPG</b><div class="ck">✓</div></div></div>
+        <div class="local" style="top:290px"><i></i>processed inside this tab</div></div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <!-- ===== K3 35.85–38.80 never uploaded (big) ===== -->
+  <div id="segK3" class="clip fill" data-start="35.850" data-duration="2.950" data-track-index="2" style="z-index:5">
+    <div class="card big"><div class="body" style="background:#F4F3EF">
+      <svg class="cloud" viewBox="0 0 230 150"><path d="M60 130 a45 45 0 0 1 -6 -89 a60 60 0 0 1 112 10 a40 40 0 0 1 10 79 z" fill="#fff" stroke="#141318" stroke-width="6" stroke-linejoin="round"/><text x="115" y="104" text-anchor="middle" font-family="Inter" font-weight="800" font-size="26" fill="#8A867C">server</text></svg>
+      <div class="upl" id="uplK"></div>
+      <div class="xmark" id="xK">✕</div>
+      <div class="brw" style="top:420px;left:60px;right:60px;bottom:40px"><div class="tb"><i></i><i></i><i></i><div class="addr"><div class="jlogo"><i></i><i></i><i></i><i></i></div>jellykit.site</div></div>
+        <div class="counter">uploads: <b>0</b></div>
+        <div class="files" style="top:150px">
+          <div class="f"><b style="background:#E5484D">PDF</b><div class="ck">✓</div></div><div class="f"><b style="background:#23A55A">CSV</b><div class="ck">✓</div></div>
+          <div class="f"><b style="background:#4A7BF7">JPG</b><div class="ck">✓</div></div><div class="f"><b style="background:#F5B83D">ZIP</b><div class="ck">✓</div></div></div>
+      </div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+    <div class="chip green" id="chK3" style="left:270px;top:1160px;opacity:0">✓ runs inside your browser</div>
+  </div>
+
+  <!-- ===== L 38.80–42.75 ten tabs → one website (big) ===== -->
+  <div id="segL" class="clip fill" data-start="38.800" data-duration="3.950" data-track-index="3" style="z-index:5">
+    <div class="card big"><div class="body" style="background:#fff">
+      <div class="tabs" id="tabsL">TABS</div>
+      <div class="tabpage">
+        <div class="tcount" id="tcL"><span id="tcN">1</span> <small>tabs</small></div>
+        <div class="onebox" id="oneL"><div class="jlogo"><i></i><i></i><i></i><i></i></div><b>1 tab. done.</b></div>
+      </div>
+    </div><div class="sel"><b class="h a"></b><b class="h b"></b><b class="h c"></b><b class="h d"></b><b class="h e"></b><b class="h f"></b><b class="h g"></b><b class="h k"></b></div></div>
+  </div>
+
+  <!-- ===== M 42.75–end CTA (full speaker) ===== -->
+  <div id="cta" class="clip fill" data-start="42.750" data-duration="{{CTA_D}}" data-track-index="2" style="z-index:5">
+    <div class="in"><div class="hand">comment</div><span class="pill" id="ctaPill"><i>TOOLS</i></span>
+      <div class="guide"><div class="jlogo"><i></i><i></i><i></i><i></i></div>I'll send you the link</div>
+      <div class="follow">more free tools like this <div class="fbtn">Follow<div class="f2">Following ✓</div></div></div></div>
+  </div>
+
+  <div id="flash"></div>
+
+  <!-- captions -->
+<!--CAPTIONS-->
+
+  <!-- audio -->
+<!--AUDIO-->
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const DUR = {{DUR}};
+const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+
+function word(el, at) { tl.fromTo(el, { opacity: 0, y: 11, filter: 'blur(9px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out', immediateRender: false }, at); tl.set(el, { opacity: 0 }, 0); }
+function pill(el, at) {
+  tl.fromTo(el, { clipPath: 'inset(0% 44% 0% 44% round 9px)' }, { clipPath: 'inset(0% 0% 0% 0% round 9px)', duration: 0.4, ease: 'power3.out' }, at);
+  tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, at);
+  tl.fromTo(el.querySelector('i'), { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out' }, at + 0.1);
+}
+function titleIn(seg, at) {
+  $$(seg + ' .tw').forEach((el, i) => word(el, at + 0.02 + i * 0.07));
+  const p = $(seg + ' .tp'); if (p) pill(p, at + 0.3);
+}
+function pop(sel, at, d = 0.3) { tl.fromTo(sel, { opacity: 0, scale: 0.6, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: d, ease: 'back.out(2)', immediateRender: false }, at); tl.set(sel, { opacity: 0 }, 0); }
+function show(sel, t0, t1) { tl.set(sel, { opacity: 0 }, 0); tl.set(sel, { opacity: 1 }, t0); tl.set(sel, { opacity: 0 }, t1); }
+function cardIn(sel, at) { tl.fromTo(sel, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.26, ease: 'power3.out', immediateRender: false }, at); }
+function tap(cur, x, y, at, ring) {
+  tl.to(cur, { x: x, y: y, duration: 0.3, ease: 'power2.inOut' }, at - 0.3);
+  tl.fromTo(cur, { scale: 1 }, { scale: 0.8, duration: 0.07, yoyo: true, repeat: 1, immediateRender: false }, at);
+  if (ring) { tl.set(ring, { left: x + 6, top: y + 4 }, at); tl.fromTo(ring, { opacity: 1, scale: 0.4 }, { opacity: 0, scale: 1.4, duration: 0.4, ease: 'power2.out', immediateRender: false }, at); }
+}
+
+// ---- media shots: visible inside their windows, slow push-in
+const VIS = /*VIS*/;
+const TAP = /*TAP*/;
+VIS.forEach(([sel, t0, t1]) => {
+  show(sel, t0, t1);
+  const kb = $(sel + ' .kb');
+  if (kb) tl.fromTo(kb, { scale: 1.0 }, { scale: 1.04, duration: t1 - t0, ease: 'none', transformOrigin: '50% 30%', immediateRender: false }, t0);
+});
+// captions
+$$('.cap .w').forEach((el) => { const t = parseFloat(el.dataset.t); if (el.dataset.pill) pill(el, t); else word(el, t); });
+
+// ---- speaker framing: split / full / hidden (~17 s of 45 on screen)
+const LAYOUT = [[0, 'split'], [4.30, 'hide'], [7.15, 'full'], [8.10, 'hide'], [16.60, 'split'], [19.95, 'hide'],
+                [24.95, 'split'], [28.90, 'hide'], [33.84, 'split'], [35.85, 'hide'], [42.75, 'full']];
+LAYOUT.forEach(([t, s]) => {
+  tl.set('#pwrap', { opacity: s === 'split' ? 1 : 0 }, t);
+  tl.set('#panelSel', { opacity: s === 'split' ? 1 : 0 }, t);
+  tl.set('#fwrap', { opacity: s === 'full' ? 1 : 0 }, t);
+});
+// opening: flash, then the panel is dragged open from the bottom-left corner
+tl.fromTo('#flash', { opacity: 0.9 }, { opacity: 0, duration: 0.35, ease: 'power2.out' }, 0);
+tl.fromTo('#pwrap', { clipPath: 'inset(640px 760px 0px 0px)' }, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.42, ease: 'power3.out' }, 0.08);
+tl.fromTo('#panelSel', { scaleX: 0.3, scaleY: 0.34, transformOrigin: '0% 100%' }, { scaleX: 1, scaleY: 1, duration: 0.42, ease: 'power3.out' }, 0.08);
+tl.to('#panelSel .pcursor', { opacity: 0, duration: 0.15 }, 0.9);
+[16.60, 24.95, 33.84].forEach(t => tl.fromTo('#pwrap video', { scale: 1.12 }, { scale: 1, duration: 0.35, ease: 'power3.out', immediateRender: false }, t));
+[[7.15, 8.10], [42.75, DUR]].forEach(([a, b]) => tl.fromTo('#camF', { scale: 1.12 }, { scale: 1.0, duration: Math.min(0.4, b - a), ease: 'power3.out', transformOrigin: '50% 35%', immediateRender: false }, a));
+tl.fromTo('#camF', { scale: 1.0 }, { scale: 1.06, duration: DUR - 43.15, ease: 'none', transformOrigin: '50% 35%', immediateRender: false }, 43.15);
+// whip flashes on cuts
+[4.30, 7.15, 8.10, 11.30, 16.60, 19.95, 22.70, 24.95, 28.90, 32.95, 33.84, 35.85, 38.80, 42.75].forEach(t => tl.fromTo('#flash', { opacity: 0.55 }, { opacity: 0, duration: 0.18, immediateRender: false }, t));
+
+// ---- A hook: counter + tiles
+titleIn('#segA', 0.05);
+const CA = { n: 0 }; tl.fromTo(CA, { n: 0 }, { n: 540, duration: 1.0, ease: 'power2.out', onUpdate: () => { $('#cntA').textContent = Math.round(CA.n) + (CA.n > 539 ? '+' : ''); } }, 0.45);
+$$('#segA .tile').forEach((el, i) => tl.fromTo(el, { opacity: 0, scale: 0.5, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.22, ease: 'back.out(2)', immediateRender: false }, 0.40 + i * 0.07));
+tl.fromTo('#segA .browse .n', { scale: 1 }, { scale: 1.25, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 1.45);
+$$('#segA .tile').forEach((el) => tl.set(el, { opacity: 0 }, 0));
+
+// ---- B viral post + teaser
+show('#tweetW', 4.30, 7.15); cardIn('#segB .card', 4.30);
+tl.fromTo('#bmkB', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2.2)', immediateRender: false }, 6.50);
+tl.set('#bmkB', { opacity: 0 }, 0);
+tl.fromTo('#bmkBp', { fill: 'rgba(255,255,255,0)' }, { fill: 'rgba(255,255,255,1)', duration: 0.12, immediateRender: false }, 6.70);
+pop('#tz1', 4.75); pop('#tz2', 5.05); pop('#tz3', 5.35);
+
+// ---- C save
+tl.fromTo('#bmkC', { opacity: 0, y: 30, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'back.out(2)', immediateRender: false }, 7.18);
+tl.set('#bmkC', { opacity: 0 }, 0);
+tl.fromTo('#bmkCp', { fill: 'rgba(255,255,255,0)' }, { fill: 'rgba(255,255,255,1)', duration: 0.12, immediateRender: false }, 7.48);
+tl.fromTo('#bmkC', { scale: 1 }, { scale: 1.2, duration: 0.1, yoyo: true, repeat: 1, immediateRender: false }, 7.48);
+
+// ---- D raw CSV
+cardIn('#segD .card', 8.10);
+$$('#segD .csv div').forEach((el, i) => tl.fromTo(el, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.12, immediateRender: false }, 8.15 + i * 0.09));
+$$('#segD .csv div').forEach((el) => tl.set(el, { opacity: 0 }, 0));
+tl.fromTo('#segD .num', { backgroundColor: 'rgba(47,153,239,0)' }, { backgroundColor: 'rgba(47,153,239,0.22)', duration: 0.2, stagger: 0.006, immediateRender: false }, 10.18);
+pop('#chD', 10.62);
+
+// ---- E CSV Charts (shots switch in build.py); file drop, chart-type taps
+cardIn('#cardE', 11.30);
+tl.fromTo('#fileE', { x: 560, y: -120, opacity: 0, rotation: 8 }, { x: 300, y: 330, opacity: 1, rotation: -3, duration: 0.45, ease: 'power2.out', immediateRender: false }, 11.36);
+tl.to('#fileE', { scale: 0.5, opacity: 0, duration: 0.18, ease: 'power2.in' }, 11.95);
+tl.set('#fileE', { opacity: 0 }, 0);
+tl.set('#curE', { x: 780, y: 760, opacity: 0 }, 0);
+tl.set('#curE', { opacity: 1 }, 12.55);
+tap('#curE', TAP.line[0], TAP.line[1], 13.30, '#tapE');
+tap('#curE', TAP.area[0], TAP.area[1], 13.70, '#tapE');
+tap('#curE', TAP.pie[0], TAP.pie[1], 14.12, '#tapE');
+tap('#curE', TAP.bar[0], TAP.bar[1], 14.75, '#tapE');
+tl.set('#curE', { opacity: 0 }, 15.2);
+tl.fromTo('#cardE', { scale: 1 }, { scale: 1.05, duration: 0.25, yoyo: true, repeat: 1, ease: 'power2.out', immediateRender: false }, 16.19);
+pop('#chE', 16.10);
+
+// ---- F logo → tiles
+titleIn('#segF', 16.60);
+$$('#logoF .jlogo i').forEach((el, i) => tl.fromTo(el, { opacity: 0, scale: 0.2, rotation: -90 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: 'back.out(2)', immediateRender: false }, 16.95 + i * 0.07));
+$$('#logoF .jlogo i').forEach((el) => tl.set(el, { opacity: 0 }, 0));
+$$('#logoF .wm span').forEach((el, i) => word(el, 17.40 + i * 0.04));
+tl.to('#logoF', { opacity: 0, scale: 0.8, duration: 0.15 }, 18.10);
+tl.set('#logoF', { opacity: 1, scale: 1 }, 0);
+$$('#tilesF .tile').forEach((el, i) => tl.fromTo(el, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'back.out(2)', immediateRender: false }, 18.20 + i * 0.07));
+$$('#tilesF .tile').forEach((el) => tl.set(el, { opacity: 0 }, 0));
+
+// ---- G compress PDF
+cardIn('#segG .card', 19.95);
+tl.fromTo('#barG', { width: '0%' }, { width: '100%', duration: 0.5, ease: 'power2.out', immediateRender: false }, 20.10);
+tl.fromTo('#stampG', { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.18, ease: 'power3.in', immediateRender: false }, 20.46);
+tl.set('#stampG', { opacity: 0 }, 0);
+tl.fromTo('#segG .card', { x: 0 }, { x: 12, duration: 0.04, yoyo: true, repeat: 5, immediateRender: false }, 20.64);
+tl.to('#stampG', { opacity: 0, duration: 0.1 }, 21.95);
+tl.fromTo('#docG', { scaleX: 1, scaleY: 1 }, { scaleX: 0.78, scaleY: 0.62, duration: 0.3, ease: 'power3.in', immediateRender: false }, 22.02);
+tl.to('#docG', { scaleX: 0.8, scaleY: 0.7, duration: 0.2, ease: 'back.out(3)' }, 22.32);
+const SG = { v: 12.4 }; tl.fromTo(SG, { v: 12.4 }, { v: 3.2, duration: 0.45, ease: 'power2.out', immediateRender: false, onUpdate: () => { $('#sizeG').textContent = SG.v.toFixed(1) + ' MB'; } }, 22.02);
+tl.fromTo('#sizeG', { color: '#E5484D' }, { color: '#34C759', duration: 0.1, immediateRender: false }, 22.30);
+tl.fromTo('#barG', { width: '100%', backgroundColor: '#E5484D' }, { width: '26%', backgroundColor: '#34C759', duration: 0.45, ease: 'power2.out', immediateRender: false }, 22.02);
+pop('#okG', 22.40);
+
+// ---- H resize photo
+cardIn('#segH .card', 22.70);
+tl.fromTo('#photoH', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.out', immediateRender: false }, 22.76);
+tl.fromTo('#photoH .sel', { borderColor: '#E5484D' }, { borderColor: '#E5484D', duration: 0.01, immediateRender: false }, 22.76);
+tl.fromTo('#photoH', { x: 0 }, { x: 10, duration: 0.04, yoyo: true, repeat: 5, immediateRender: false }, 23.53);
+tl.fromTo('#photoH', { scale: 1, y: 0 }, { scale: 0.5714, y: -90, duration: 0.4, ease: 'power3.inOut', transformOrigin: '50% 50%', immediateRender: false }, 24.30);
+tl.fromTo('#photoH .sel', { borderColor: '#E5484D' }, { borderColor: '#2F99EF', duration: 0.1, immediateRender: false }, 24.30);
+tl.set('#dimH', { innerHTML: '1792 × 2240 ✕', color: '#E5484D', top: 880 }, 0);
+tl.set('#dimH', { innerHTML: '600 × 600 ✓', color: '#34C759', top: 660 }, 24.55);
+tl.set('#dropH', { attr: { class: 'drop' } }, 0); tl.set('#dropH', { attr: { class: 'drop ok' } }, 24.55);
+
+// ---- I invoice + QR
+titleIn('#segI', 24.95);
+$$('#invI .row').forEach((el, i) => tl.fromTo(el, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.15, immediateRender: false }, 25.40 + i * 0.16));
+$$('#invI .row').forEach((el) => tl.set(el, { opacity: 0 }, 0));
+pop('#invI .tot', 25.95);
+tl.fromTo('#qrI img', { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'none', immediateRender: false }, 26.45);
+tl.fromTo('#qrI .scan', { opacity: 1, y: 0 }, { opacity: 1, y: 230, duration: 0.6, ease: 'none', immediateRender: false }, 26.45);
+tl.set('#qrI .scan', { opacity: 0 }, 27.06); tl.set('#qrI .scan', { opacity: 0 }, 0);
+pop('#qrI .ok', 27.30);
+tl.fromTo(['#invI', '#qrI'], { y: 0 }, { y: -12, duration: 0.12, yoyo: true, repeat: 1, stagger: 0.1, immediateRender: false }, 27.90);
+
+// ---- J homepage drop (shots switch in build.py)
+cardIn('#segJ .card', 28.90);
+tl.set('#curJ', { x: 820, y: 80, opacity: 1 }, 0);
+tl.fromTo('#fileJ', { x: 560, y: -40, opacity: 0 }, { x: 560, y: -40, opacity: 1, duration: 0.15, immediateRender: false }, 29.30);
+tl.set('#fileJ', { opacity: 0 }, 0);
+tl.to('#curJ', { x: 590, y: 0, duration: 0.25, ease: 'power2.out' }, 29.10);
+tl.to('#fileJ', { x: 250, y: 330, rotation: -4, duration: 0.55, ease: 'power2.inOut' }, 29.50);
+tl.to('#curJ', { x: 280, y: 370, duration: 0.55, ease: 'power2.inOut' }, 29.50);
+tl.to('#fileJ', { scale: 0.4, opacity: 0, duration: 0.2, ease: 'power2.in' }, 30.10);
+tl.to('#curJ', { opacity: 0, duration: 0.1 }, 30.4);
+tl.fromTo('#hlJ', { opacity: 0, y: 0 }, { opacity: 1, y: 0, duration: 0.1, immediateRender: false }, 31.44);
+tl.set('#hlJ', { opacity: 0 }, 0);
+tl.to('#hlJ', { y: 126, duration: 0.18, ease: 'power2.out' }, 31.90);
+tl.to('#hlJ', { y: 249, duration: 0.18, ease: 'power2.out' }, 32.30);
+pop('#chJ', 32.40);
+
+// ---- K1 no sign-up
+cardIn('#segK1 .card', 32.95);
+tl.fromTo('#stampK', { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.16, ease: 'power3.in', immediateRender: false }, 33.06);
+tl.set('#stampK', { opacity: 0 }, 0);
+tl.fromTo('#segK1 .su', { opacity: 1 }, { opacity: 0.35, duration: 0.2, immediateRender: false }, 33.2);
+
+// ---- K2 files stay on device
+titleIn('#segK2', 33.84);
+$$('#segK2 .f').forEach((el, i) => tl.fromTo(el, { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.25, ease: 'back.out(1.8)', immediateRender: false }, 34.05 + i * 0.12));
+$$('#segK2 .f').forEach((el) => tl.set(el, { opacity: 0 }, 0));
+$$('#segK2 .ck').forEach((el, i) => pop(el, 35.05 + i * 0.12, 0.2));
+pop('#segK2 .local', 35.20);
+
+// ---- K3 never uploaded
+cardIn('#segK3 .card', 35.85);
+$$('#segK3 .f').forEach((el, i) => tl.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.22, ease: 'back.out(1.8)', immediateRender: false }, 35.95 + i * 0.1));
+$$('#segK3 .f').forEach((el) => tl.set(el, { opacity: 0 }, 0));
+tl.fromTo('#uplK', { backgroundPositionY: '0px' }, { backgroundPositionY: '-140px', duration: 1.6, ease: 'none', immediateRender: false }, 36.0);
+$$('#segK3 .ck').forEach((el, i) => pop(el, 36.46 + i * 0.1, 0.2));
+pop('#chK3', 37.11);
+tl.fromTo('#xK', { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'back.out(2)', immediateRender: false }, 37.62);
+tl.set('#xK', { opacity: 0 }, 0);
+tl.to('#uplK', { opacity: 0.25, duration: 0.15 }, 37.62); tl.set('#uplK', { opacity: 1 }, 0);
+tl.fromTo('#segK3 .counter', { scale: 1 }, { scale: 1.2, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, 38.36);
+
+// ---- L ten tabs → one
+cardIn('#segL .card', 38.80);
+const TABS = $$('#tabsL .tab:not(.jk)');
+TABS.forEach((el, i) => { tl.set(el, { display: 'none' }, 0); tl.set(el, { display: 'flex' }, 38.95 + i * 0.29); tl.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.14, ease: 'power2.out', immediateRender: false }, 38.95 + i * 0.29);
+  tl.set('#tcN', { textContent: String(i + 1) }, 38.95 + i * 0.29); });
+tl.set('#tcN', { textContent: '1' }, 0);
+tl.fromTo('#tcL', { opacity: 0 }, { opacity: 0.35, duration: 0.1, immediateRender: false }, 38.95);
+tl.to('#tcL', { opacity: 1, duration: 0.05 }, 41.85);
+tl.fromTo('#tcL', { scale: 1.6 }, { scale: 1, duration: 0.2, ease: 'back.out(2)', immediateRender: false }, 41.89);
+tl.set('#tcL', { opacity: 0 }, 0);
+tl.fromTo('#segL .card', { x: 0 }, { x: 10, duration: 0.04, yoyo: true, repeat: 5, immediateRender: false }, 41.95);
+tl.to(TABS, { opacity: 0, y: -30, duration: 0.15, ease: 'power2.in', stagger: 0.01 }, 42.25);
+TABS.forEach((el) => tl.set(el, { display: 'none' }, 42.42));
+tl.set('#tcL', { opacity: 0 }, 42.30);
+tl.set('#tabsL .tab.jk', { display: 'none' }, 0); tl.set('#tabsL .tab.jk', { display: 'flex' }, 42.40);
+tl.fromTo('#tabsL .tab.jk', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'back.out(1.6)', immediateRender: false }, 42.40);
+tl.set('#tabsL .tab.jk', { opacity: 0 }, 0);
+pop('#oneL', 42.42);
+
+// ---- M CTA
+tl.fromTo('#cta .hand', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 42.82);
+pill($('#ctaPill'), 43.29);
+tl.fromTo('#cta .guide', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: 'back.out(1.6)' }, 43.88);
+tl.fromTo('#cta .follow', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: 'back.out(1.6)' }, 44.30);
+tl.fromTo('#cta .f2', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 44.75);
+tl.fromTo('#cta .fbtn', { scale: 1 }, { scale: 0.88, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, 44.70);
+
+window.__timelines = window.__timelines || {};
+window.__timelines['reel11'] = tl;
+</script>
+</body>
+</html>
